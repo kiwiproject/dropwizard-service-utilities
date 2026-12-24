@@ -8,12 +8,14 @@ import io.dropwizard.core.Configuration;
 import io.dropwizard.core.ConfiguredBundle;
 import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
+import org.kiwiproject.base.KiwiDeprecated;
+import org.kiwiproject.base.system.SystemExecutioner;
 import org.kiwiproject.curator.CuratorFrameworkHelper;
 import org.kiwiproject.curator.CuratorLockHelper;
 import org.kiwiproject.curator.zookeeper.ZooKeeperAvailabilityChecker;
 import org.kiwiproject.dropwizard.util.startup.PortAssigner;
 import org.kiwiproject.dropwizard.util.startup.StartupLocker;
-import org.kiwiproject.dropwizard.util.startup.SystemExecutioner;
+import org.kiwiproject.dropwizard.util.startup.LegacySystemExecutioners;
 
 import java.net.InetAddress;
 import java.nio.file.Paths;
@@ -79,15 +81,33 @@ public abstract class StartupLockBundle<C extends Configuration>
     }
 
     /**
+     * The deprecated {@code SystemExecutioner} used by the default implementation of
+     * {@link #getSystemExecutioner()}.
+     *
+     * @return a new instance
+     * @deprecated override or call {@link #getSystemExecutioner()} instead
+     */
+    @Deprecated(since = "5.4.0", forRemoval = true)
+    @KiwiDeprecated(since = "5.4.0", removeAt = "6.0.0", replacedBy = "getSystemExecutioner()", reference = "#732")
+    @SuppressWarnings({ "removal", "java:S1133" })
+    public org.kiwiproject.dropwizard.util.startup.SystemExecutioner getExecutioner() {
+        return new org.kiwiproject.dropwizard.util.startup.SystemExecutioner();
+    }
+
+    /**
      * The {@link SystemExecutioner} that will be passed to the {@link StartupLocker}
      * and which will be used if there is an error that causes the bundle to
-     * terminate the application using {@link SystemExecutioner#exit()}.
+     * terminate the application.
+     * <p>
+     * By default, this wraps the object returned by the deprecated {@code getExecutioner()},
+     * so that existing overrides of that method are still used.
      *
      * @return a new instance
      * @see StartupLocker
      */
-    public SystemExecutioner getExecutioner() {
-        return new SystemExecutioner();
+    @SuppressWarnings("removal")
+    public SystemExecutioner getSystemExecutioner() {
+        return LegacySystemExecutioners.toKiwi(getExecutioner());
     }
 
     @VisibleForTesting
@@ -96,7 +116,7 @@ public abstract class StartupLockBundle<C extends Configuration>
                 .curatorFrameworkHelper(getCuratorFrameworkHelper())
                 .curatorLockHelper(getCuratorLockHelper())
                 .zkAvailabilityChecker(getKeeperAvailabilityChecker())
-                .executioner(getExecutioner())
+                .executioner(getSystemExecutioner())
                 .build();
     }
 
