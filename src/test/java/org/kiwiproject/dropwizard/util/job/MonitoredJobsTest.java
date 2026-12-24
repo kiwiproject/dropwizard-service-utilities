@@ -76,7 +76,8 @@ class MonitoredJobsTest {
                 when(env.lifecycle().scheduledExecutorService(anyString(), eq(true)))
                         .thenReturn(scheduledExecutorServiceBuilder);
 
-                when(scheduledExecutorServiceBuilder.build()).thenReturn(mock(ScheduledExecutorService.class));
+                var scheduledExecutor = mock(ScheduledExecutorService.class);
+                when(scheduledExecutorServiceBuilder.build()).thenReturn(scheduledExecutor);
 
                 task = Runnables.doNothing();
 
@@ -412,7 +413,8 @@ class MonitoredJobsTest {
             when(env.lifecycle().scheduledExecutorService(anyString(), eq(true)))
                     .thenReturn(scheduledExecutorServiceBuilder);
 
-            when(scheduledExecutorServiceBuilder.build()).thenReturn(mock(ScheduledExecutorService.class));
+            var scheduledExecutor = mock(ScheduledExecutorService.class);
+            when(scheduledExecutorServiceBuilder.build()).thenReturn(scheduledExecutor);
 
             task = Runnables.doNothing();
 

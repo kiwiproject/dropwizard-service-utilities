@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
-import com.codahale.metrics.MetricRegistry;
 import io.dropwizard.core.Configuration;
 import io.dropwizard.core.server.DefaultServerFactory;
 import io.dropwizard.core.server.ServerFactory;
@@ -14,9 +13,6 @@ import io.dropwizard.core.server.SimpleServerFactory;
 import io.dropwizard.jetty.ConnectorFactory;
 import io.dropwizard.jetty.HttpConnectorFactory;
 import io.dropwizard.jetty.HttpsConnectorFactory;
-import org.eclipse.jetty.server.Connector;
-import org.eclipse.jetty.server.Server;
-import org.eclipse.jetty.util.thread.ThreadPool;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -354,12 +350,7 @@ class DropwizardConnectorsTest {
 
         @Test
         void shouldReturnEmptyWhenConnectorsAreNotHttpConnectors() {
-            var connector = new ConnectorFactory() {
-                @Override
-                public Connector build(Server server, MetricRegistry metricRegistry, String s, ThreadPool threadPool) {
-                    return null;
-                }
-            };
+            ConnectorFactory connector = (server, metricRegistry, name, threadPool) -> null;
 
             factory.setApplicationConnectors(List.of(connector));
             var port = DropwizardConnectors.getApplicationPort(factory, ConnectorType.HTTP);
@@ -428,12 +419,7 @@ class DropwizardConnectorsTest {
 
         @Test
         void shouldReturnEmptyWhenConnectorsAreNotHttpConnectors() {
-            var connector = new ConnectorFactory() {
-                @Override
-                public Connector build(Server server, MetricRegistry metricRegistry, String s, ThreadPool threadPool) {
-                    return null;
-                }
-            };
+            ConnectorFactory connector = (server, metricRegistry, name, threadPool) -> null;
 
             factory.setAdminConnectors(List.of(connector));
             var port = DropwizardConnectors.getAdminPort(factory, ConnectorType.HTTP);
