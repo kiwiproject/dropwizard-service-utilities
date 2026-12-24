@@ -232,12 +232,12 @@ public class MonitoredJobHealthCheck extends HealthCheck {
     private static long calculateWarningThreshold(long expectedFrequencyMilliseconds, double thresholdFactor) {
         return (long) Math.max(
                 expectedFrequencyMilliseconds * thresholdFactor,
-                MINIMUM_WARNING_THRESHOLD.toMilliseconds()
+                (double) MINIMUM_WARNING_THRESHOLD.toMilliseconds()
         );
     }
 
     private static String instantToStringOrNever(long epochMillis) {
-        return epochMillis != 0 ? Instant.ofEpochMilli(epochMillis).toString() : "never";
+        return epochMillis == 0 ? "never" : Instant.ofEpochMilli(epochMillis).toString();
     }
 
     private Result buildUnhealthyResult(String message) {

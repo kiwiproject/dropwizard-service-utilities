@@ -31,13 +31,14 @@ public class MyStartupLockApp extends Application<MyStartupLockConfig> {
     public MyStartupLockApp() {
         startupLocker = mock(StartupLocker.class);
 
+        var startupLockInfo = mock(StartupLockInfo.class);
         when(startupLocker.acquireStartupLock(
                 anyString(),
                 any(Duration.class),
                 any(PortAssigner.PortAssignment.class),
                 any(CuratorConfig.class),
                 any(Environment.class)))
-                .thenReturn(mock(StartupLockInfo.class));
+                .thenReturn(startupLockInfo);
     }
 
     @Override

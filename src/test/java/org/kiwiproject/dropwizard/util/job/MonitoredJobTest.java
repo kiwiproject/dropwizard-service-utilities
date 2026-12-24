@@ -194,12 +194,7 @@ class MonitoredJobTest {
                     .thenReturn(mockedTime + 1);
 
             var taskHandledCount = new AtomicInteger();
-            var handler = new JobErrorHandler() {
-                @Override
-                public void handle(MonitoredJob job, Exception exception) {
-                    taskHandledCount.incrementAndGet();
-                }
-            };
+            JobErrorHandler handler = (job, exception) -> taskHandledCount.incrementAndGet();
 
             var job = MonitoredJob.builder()
                     .name("Run active with errors and has handler")
@@ -225,11 +220,8 @@ class MonitoredJobTest {
 
         @Test
         void shouldNotAllowExceptionsThrownByErrorHandlerToEscape() {
-            var handler = new JobErrorHandler() {
-                @Override
-                public void handle(MonitoredJob job, Exception exception) {
-                    throw new RuntimeException("error handling error");
-                }
+            JobErrorHandler handler = (job, exception) -> {
+                throw new RuntimeException("error handling error");
             };
 
             var job = MonitoredJob.builder()
