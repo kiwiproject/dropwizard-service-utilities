@@ -1,5 +1,6 @@
 package org.kiwiproject.dropwizard.util.bundle;
 
+import static java.util.Objects.isNull;
 import static org.kiwiproject.base.KiwiPreconditions.requireNotNull;
 import static org.kiwiproject.dropwizard.util.bundle.PortAssigners.portAssignmentFrom;
 
@@ -13,9 +14,9 @@ import org.kiwiproject.base.system.SystemExecutioner;
 import org.kiwiproject.curator.CuratorFrameworkHelper;
 import org.kiwiproject.curator.CuratorLockHelper;
 import org.kiwiproject.curator.zookeeper.ZooKeeperAvailabilityChecker;
+import org.kiwiproject.dropwizard.util.startup.LegacySystemExecutioners;
 import org.kiwiproject.dropwizard.util.startup.PortAssigner;
 import org.kiwiproject.dropwizard.util.startup.StartupLocker;
-import org.kiwiproject.dropwizard.util.startup.LegacySystemExecutioners;
 
 import java.net.InetAddress;
 import java.nio.file.Paths;
@@ -100,14 +101,16 @@ public abstract class StartupLockBundle<C extends Configuration>
      * terminate the application.
      * <p>
      * By default, this wraps the object returned by the deprecated {@code getExecutioner()},
-     * so that existing overrides of that method are still used.
+     * so that existing overrides of that method are still used. If it returns null,
+     * a default executioner is returned.
      *
      * @return a new instance
      * @see StartupLocker
      */
     @SuppressWarnings("removal")
     public SystemExecutioner getSystemExecutioner() {
-        return LegacySystemExecutioners.toKiwi(getExecutioner());
+        var legacy = getExecutioner();
+        return isNull(legacy) ? new SystemExecutioner() : LegacySystemExecutioners.toKiwi(legacy);
     }
 
     @VisibleForTesting

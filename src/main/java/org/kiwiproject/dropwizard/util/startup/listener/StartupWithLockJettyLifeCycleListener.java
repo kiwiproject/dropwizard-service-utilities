@@ -7,10 +7,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.curator.framework.CuratorFramework;
 import org.apache.curator.framework.recipes.locks.InterProcessLock;
 import org.eclipse.jetty.util.component.LifeCycle;
-import org.kiwiproject.curator.CuratorFrameworkHelper;
-import org.kiwiproject.curator.CuratorLockHelper;
 import org.kiwiproject.base.KiwiDeprecated;
 import org.kiwiproject.base.system.SystemExecutioner;
+import org.kiwiproject.curator.CuratorFrameworkHelper;
+import org.kiwiproject.curator.CuratorLockHelper;
 import org.kiwiproject.dropwizard.util.startup.LegacySystemExecutioners;
 
 /**

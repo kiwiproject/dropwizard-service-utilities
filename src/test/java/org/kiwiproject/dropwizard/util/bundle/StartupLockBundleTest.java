@@ -130,6 +130,25 @@ class StartupLockBundleTest {
                 .isSameAs(executioner);
     }
 
+    @Test
+    void shouldProvideDefaultKiwiSystemExecutioner() {
+        var bundle = new TestStartupLockBundle();
+
+        assertThat(bundle.getSystemExecutioner()).isNotNull();
+    }
+
+    @Test
+    void shouldProvideDefaultKiwiSystemExecutioner_WhenDeprecatedExecutionerIsNull() {
+        var bundle = new TestStartupLockBundle() {
+            @Override
+            public SystemExecutioner getExecutioner() {
+                return null;
+            }
+        };
+
+        assertThat(bundle.getSystemExecutioner()).isNotNull();
+    }
+
     private static class TestStartupLockBundle extends StartupLockBundle<MyStartupLockConfig> {
         @Override
         public StartupLockConfiguration getStartupLockConfiguration(MyStartupLockConfig configuration) {
