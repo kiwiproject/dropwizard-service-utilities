@@ -103,6 +103,15 @@ public abstract class StartupLockBundle<C extends Configuration>
      * By default, this wraps the object returned by the deprecated {@code getExecutioner()},
      * so that existing overrides of that method are still used. If it returns null,
      * a default executioner is returned.
+     * <p>
+     * When startup fails, the library calls {@code exit(1)} on the returned executioner.
+     * To exit with a different code, return an executioner that ignores the code it is given:
+     * <pre>{@code
+     * var systemExit = ExecutionStrategies.systemExit();
+     * return new SystemExecutioner(ignoredCode -> systemExit.exit(2));
+     * }</pre>
+     * This affects every {@code exit} call made on that executioner, so don't share it with
+     * code that relies on passing its own exit codes.
      *
      * @return a new instance
      * @see StartupLocker
