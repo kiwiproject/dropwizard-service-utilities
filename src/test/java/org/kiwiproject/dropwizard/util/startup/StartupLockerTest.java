@@ -74,6 +74,48 @@ class StartupLockerTest {
 
     }
     @Nested
+    class BuilderExecutioner {
+
+        @Test
+        void shouldAcceptKiwiExecutioner() {
+            var executioner = mock(org.kiwiproject.base.system.SystemExecutioner.class);
+
+            var locker = StartupLocker.builder().executioner(executioner).build();
+
+            assertThat(locker.getExecutioner()).isSameAs(executioner);
+        }
+
+        @Test
+        void shouldWrapDeprecatedExecutioner() {
+            var executioner = mock(SystemExecutioner.class);
+
+            var locker = StartupLocker.builder().executioner(executioner).build();
+            locker.getExecutioner().exit(1);
+
+            verify(executioner).exit();
+        }
+
+        @Test
+        void shouldUseDefault_WhenDeprecatedExecutionerIsNull() {
+            var locker = StartupLocker.builder().executioner((SystemExecutioner) null).build();
+
+            assertThat(locker.getExecutioner()).isNotNull();
+        }
+
+        @Test
+        void shouldUseLastExecutionerSet() {
+            var executioner = mock(org.kiwiproject.base.system.SystemExecutioner.class);
+
+            var locker = StartupLocker.builder()
+                    .executioner(mock(SystemExecutioner.class))
+                    .executioner(executioner)
+                    .build();
+
+            assertThat(locker.getExecutioner()).isSameAs(executioner);
+        }
+    }
+
+    @Nested
     class AcquireStartupLock {
 
         // NOTE: This is not static because there isn't a way to reset the lifecycle listeners for each test

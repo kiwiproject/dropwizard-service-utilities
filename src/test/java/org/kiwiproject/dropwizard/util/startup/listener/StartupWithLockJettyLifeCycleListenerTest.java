@@ -61,4 +61,14 @@ class StartupWithLockJettyLifeCycleListenerTest {
         verify(lock).release();
         verify(client).close();
     }
+
+    @Test
+    void shouldExitWithCodeOne_UsingKiwiExecutioner() {
+        var kiwiExecutioner = mock(org.kiwiproject.base.system.SystemExecutioner.class);
+        var kiwiListener = new StartupWithLockJettyLifeCycleListener(client, lock, "/path/lock-1", kiwiExecutioner);
+
+        kiwiListener.lifeCycleFailure(null, new Exception("oops"));
+
+        verify(kiwiExecutioner).exit(1);
+    }
 }
