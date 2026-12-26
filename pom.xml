@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.kiwiproject</groupId>
         <artifactId>kiwi-parent</artifactId>
-        <version>3.0.47</version>
+        <version>3.0.48</version>
     </parent>
 
     <artifactId>dropwizard-service-utilities</artifactId>
@@ -32,7 +32,7 @@
         <dropwizard-curator.version>3.0.4</dropwizard-curator.version>
         <kiwi.version>5.5.0</kiwi.version>
         <kiwi-beta.version>3.2.0</kiwi-beta.version>
-        <kiwi-bom.version>3.3.7</kiwi-bom.version>
+        <kiwi-bom.version>3.3.8</kiwi-bom.version>
         <metrics-healthchecks-severity.version>3.1.1</metrics-healthchecks-severity.version>
         <service-discovery-client.version>3.1.1</service-discovery-client.version>
 
