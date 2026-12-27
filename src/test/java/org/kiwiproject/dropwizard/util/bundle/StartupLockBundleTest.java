@@ -5,6 +5,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 import io.dropwizard.testing.junit5.DropwizardAppExtension;
@@ -94,5 +96,63 @@ class StartupLockBundleTest {
                 .isInstanceOf(SystemExecutioner.class)
                 .extracting(SystemExecutioner::getExecutionStrategy)
                 .isInstanceOf(SystemExitExecutionStrategy.class);
+    }
+
+    @Test
+    void shouldUseOverriddenDeprecatedExecutioner() {
+        var executioner = mock(SystemExecutioner.class);
+        var bundle = new TestStartupLockBundle() {
+            @Override
+            public SystemExecutioner getExecutioner() {
+                return executioner;
+            }
+        };
+
+        bundle.getSystemExecutioner().exit(1);
+
+        verify(executioner).exit();
+    }
+
+    @Test
+    void shouldPreferOverriddenSystemExecutioner() {
+        var executioner = mock(org.kiwiproject.base.system.SystemExecutioner.class);
+        var bundle = new TestStartupLockBundle() {
+            @Override
+            public org.kiwiproject.base.system.SystemExecutioner getSystemExecutioner() {
+                return executioner;
+            }
+        };
+
+        var startupLocker = bundle.buildStartupLocker();
+
+        assertThat(startupLocker)
+                .extracting("executioner")
+                .isSameAs(executioner);
+    }
+
+    @Test
+    void shouldProvideDefaultKiwiSystemExecutioner() {
+        var bundle = new TestStartupLockBundle();
+
+        assertThat(bundle.getSystemExecutioner()).isNotNull();
+    }
+
+    @Test
+    void shouldProvideDefaultKiwiSystemExecutioner_WhenDeprecatedExecutionerIsNull() {
+        var bundle = new TestStartupLockBundle() {
+            @Override
+            public SystemExecutioner getExecutioner() {
+                return null;
+            }
+        };
+
+        assertThat(bundle.getSystemExecutioner()).isNotNull();
+    }
+
+    private static class TestStartupLockBundle extends StartupLockBundle<MyStartupLockConfig> {
+        @Override
+        public StartupLockConfiguration getStartupLockConfiguration(MyStartupLockConfig configuration) {
+            return StartupLockConfiguration.builder().build();
+        }
     }
 }

@@ -1,5 +1,6 @@
 package org.kiwiproject.dropwizard.util.startup;
 
+import static java.util.Objects.isNull;
 import static org.kiwiproject.base.KiwiStrings.format;
 
 import io.dropwizard.core.setup.Environment;
@@ -9,6 +10,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.curator.framework.recipes.locks.InterProcessMutex;
+import org.kiwiproject.base.KiwiDeprecated;
+import org.kiwiproject.base.system.SystemExecutioner;
 import org.kiwiproject.curator.CuratorFrameworkHelper;
 import org.kiwiproject.curator.CuratorLockHelper;
 import org.kiwiproject.curator.config.CuratorConfig;
@@ -36,6 +39,39 @@ public class StartupLocker {
     private final CuratorFrameworkHelper curatorFrameworkHelper;
     private final CuratorLockHelper curatorLockHelper;
     private final SystemExecutioner executioner;
+
+    /**
+     * Builder for {@link StartupLocker}.
+     */
+    public static class StartupLockerBuilder {
+
+        /**
+         * Sets the executioner used to exit the JVM.
+         *
+         * @param executioner the executioner, or null to use the default
+         * @return this builder
+         */
+        public StartupLockerBuilder executioner(SystemExecutioner executioner) {
+            this.executioner = executioner;
+            return this;
+        }
+
+        /**
+         * Sets the executioner used to exit the JVM.
+         *
+         * @param executioner the executioner, or null to use the default
+         * @return this builder
+         * @deprecated use {@link #executioner(SystemExecutioner)} with the kiwi type
+         */
+        @Deprecated(since = "5.4.0", forRemoval = true)
+        @KiwiDeprecated(since = "5.4.0", removeAt = "6.0.0",
+                replacedBy = "executioner(org.kiwiproject.base.system.SystemExecutioner)", reference = "#732")
+        @SuppressWarnings({ "removal", "java:S1133" })
+        public StartupLockerBuilder executioner(org.kiwiproject.dropwizard.util.startup.SystemExecutioner executioner) {
+            this.executioner = isNull(executioner) ? null : LegacySystemExecutioners.toKiwi(executioner);
+            return this;
+        }
+    }
 
     @Builder
     private StartupLocker(SystemExecutioner executioner,

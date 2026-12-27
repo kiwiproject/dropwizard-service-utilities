@@ -18,4 +18,13 @@ class StartupJettyLifeCycleListenerTest {
         listener.lifeCycleFailure(null, new Exception("ARGHHH!"));
         verify(executioner).exit();
     }
+
+    @Test
+    void shouldExitWithCodeOne_UsingKiwiExecutioner() {
+        var executioner = mock(org.kiwiproject.base.system.SystemExecutioner.class);
+        var listener = new StartupJettyLifeCycleListener(executioner);
+
+        listener.lifeCycleFailure(null, new Exception("ARGHHH!"));
+        verify(executioner).exit(1);
+    }
 }
