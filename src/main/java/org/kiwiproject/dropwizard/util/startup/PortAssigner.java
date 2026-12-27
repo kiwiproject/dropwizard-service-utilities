@@ -1,5 +1,6 @@
 package org.kiwiproject.dropwizard.util.startup;
 
+import static java.util.Objects.isNull;
 import static org.kiwiproject.base.KiwiPreconditions.checkArgumentNotNull;
 import static org.kiwiproject.base.KiwiPreconditions.requireNotNull;
 import static org.kiwiproject.collect.KiwiLists.first;
@@ -103,6 +104,9 @@ public class PortAssigner {
         }
     }
 
+    private static final String ALL_INTERFACES = "0.0.0.0";
+
+    private final boolean bindAdminToAllInterfaces;
     private final TlsContextConfiguration tlsConfiguration;
     private final PortAssignment portAssignment;
     private final FreePortFinder freePortFinder;
@@ -116,8 +120,10 @@ public class PortAssigner {
                          @Nullable FreePortFinder freePortFinder,
                          @Nullable AllowablePortRange allowablePortRange,
                          ServerFactory serverFactory,
-                         @Nullable PortSecurity portSecurity) {
+                         @Nullable PortSecurity portSecurity,
+                         @Nullable Boolean bindAdminToAllInterfaces) {
 
+        this.bindAdminToAllInterfaces = Optional.ofNullable(bindAdminToAllInterfaces).orElse(true);
         this.portSecurity = Optional.ofNullable(portSecurity).orElse(PortSecurity.SECURE);
         this.tlsConfiguration = (this.portSecurity == PortSecurity.SECURE) ?
                 requireNotNull(tlsConfiguration, "tlsConfiguration must not be null when using secure ports") : null;
@@ -130,6 +136,9 @@ public class PortAssigner {
     /**
      * Sets up the application and admin connectors with a dynamic available port
      * if {@link PortAssigner} is configured for dynamic ports.
+     * <p>
+     * Unless {@code bindAdminToAllInterfaces} is false, any admin connector without a {@code bindHost}
+     * is bound to all interfaces, for both static and dynamic ports. An explicit {@code bindHost} is kept.
      * <p>
      * When using {@link PortSecurity#NON_SECURE HTTP},
      * only the <em>first</em> application and admin connectors have dynamic ports assigned.
@@ -150,6 +159,7 @@ public class PortAssigner {
      *     <li>
      *         Otherwise, new {@link HttpsConnectorFactory} instances are created from scratch
      *         using the {@link TlsContextConfiguration}, replacing any existing connectors.
+     *         The only setting kept from the replaced connectors is an explicit admin {@code bindHost}.
      *         This is the default behavior when no explicit server configuration is defined in YAML.
      *     </li>
      * </ul>
@@ -162,6 +172,26 @@ public class PortAssigner {
      * from YAML while the other is created from scratch.
      */
     public List<Port> assignDynamicPorts() {
+        var ports = assignPorts();
+        if (bindAdminToAllInterfaces) {
+            bindUnsetAdminConnectorsToAllInterfaces();
+        }
+        return ports;
+    }
+
+    /**
+     * Dropwizard 5.0.3 and later binds admin connectors having no {@code bindHost} to the loopback address.
+     * Setting {@code 0.0.0.0} listens on all interfaces, which is what an unset {@code bindHost} did before.
+     */
+    private void bindUnsetAdminConnectorsToAllInterfaces() {
+        serverFactory.getAdminConnectors().stream()
+                .filter(HttpConnectorFactory.class::isInstance)
+                .map(HttpConnectorFactory.class::cast)
+                .filter(connector -> isNull(connector.getBindHost()))
+                .forEach(connector -> connector.setBindHost(ALL_INTERFACES));
+    }
+
+    private List<Port> assignPorts() {
         if (portAssignment == PortAssignment.STATIC) {
             LOG.info("Static port assignment is being used, will rely on Dropwizard configuration for the connector setup");
             return DropwizardConnectors.getPorts(serverFactory);
@@ -220,6 +250,9 @@ public class PortAssigner {
 
         var adminPort = servicePorts.adminPort();
         var secureAdminFactory = newHttpsConnectorFactory(adminPort);
+        if (first(serverFactory.getAdminConnectors()) instanceof HttpConnectorFactory existingAdminFactory) {
+            secureAdminFactory.setBindHost(existingAdminFactory.getBindHost());
+        }
         serverFactory.setAdminConnectors(List.of(secureAdminFactory));
 
         return List.of(

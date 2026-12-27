@@ -671,6 +671,90 @@ class PortAssignerTest {
     }
 
     @Nested
+    class AdminBindHost {
+
+        @ParameterizedTest
+        @CsvSource({
+                "STATIC, NON_SECURE",
+                "STATIC, SECURE",
+                "DYNAMIC, NON_SECURE",
+                "DYNAMIC, SECURE"
+        })
+        void shouldBindAdminToAllInterfaces_ByDefault(PortAssignment assignment, PortSecurity security) {
+            var factory = new DefaultServerFactory();
+
+            newAssigner(factory, assignment, security, null).assignDynamicPorts();
+
+            assertThat(adminBindHost(factory)).isEqualTo("0.0.0.0");
+            assertThat(applicationBindHost(factory)).isNull();
+        }
+
+        @ParameterizedTest
+        @CsvSource({
+                "STATIC, NON_SECURE",
+                "STATIC, SECURE",
+                "DYNAMIC, NON_SECURE",
+                "DYNAMIC, SECURE"
+        })
+        void shouldKeepExplicitAdminBindHost(PortAssignment assignment, PortSecurity security) {
+            var factory = new DefaultServerFactory();
+            ((HttpConnectorFactory) first(factory.getAdminConnectors())).setBindHost("127.0.0.1");
+
+            newAssigner(factory, assignment, security, true).assignDynamicPorts();
+
+            assertThat(adminBindHost(factory)).isEqualTo("127.0.0.1");
+        }
+
+        @ParameterizedTest
+        @CsvSource({
+                "STATIC, NON_SECURE",
+                "STATIC, SECURE",
+                "DYNAMIC, NON_SECURE",
+                "DYNAMIC, SECURE"
+        })
+        void shouldLeaveAdminBindHostUnset_WhenDisabled(PortAssignment assignment, PortSecurity security) {
+            var factory = new DefaultServerFactory();
+
+            newAssigner(factory, assignment, security, false).assignDynamicPorts();
+
+            assertThat(adminBindHost(factory)).isNull();
+        }
+
+        @Test
+        void shouldBindEveryAdminConnector() {
+            var factory = new DefaultServerFactory();
+            factory.setAdminConnectors(List.of(new HttpConnectorFactory(), new HttpsConnectorFactory()));
+
+            newAssigner(factory, STATIC, NON_SECURE, true).assignDynamicPorts();
+
+            assertThat(factory.getAdminConnectors())
+                    .extracting(connector -> ((HttpConnectorFactory) connector).getBindHost())
+                    .containsExactly("0.0.0.0", "0.0.0.0");
+        }
+
+        private PortAssigner newAssigner(DefaultServerFactory factory,
+                                         PortAssignment assignment,
+                                         PortSecurity security,
+                                         Boolean bindAdminToAllInterfaces) {
+            return PortAssigner.builder()
+                    .portAssignment(assignment)
+                    .portSecurity(security)
+                    .tlsConfiguration(TlsContextConfiguration.builder().build())
+                    .serverFactory(factory)
+                    .bindAdminToAllInterfaces(bindAdminToAllInterfaces)
+                    .build();
+        }
+
+        private String adminBindHost(DefaultServerFactory factory) {
+            return ((HttpConnectorFactory) first(factory.getAdminConnectors())).getBindHost();
+        }
+
+        private String applicationBindHost(DefaultServerFactory factory) {
+            return ((HttpConnectorFactory) first(factory.getApplicationConnectors())).getBindHost();
+        }
+    }
+
+    @Nested
     class PortAssignmentEnum {
 
         @ParameterizedTest
