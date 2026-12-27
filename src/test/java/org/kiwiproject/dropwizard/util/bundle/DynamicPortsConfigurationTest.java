@@ -49,6 +49,15 @@ class DynamicPortsConfigurationTest {
         assertDefaultValues(portsConfig);
     }
 
+    @Test
+    void shouldAllowNotBindingAdminToAllInterfaces() {
+        var portsConfig = DynamicPortsConfiguration.builder()
+                .bindAdminToAllInterfaces(false)
+                .build();
+
+        assertThat(portsConfig.isBindAdminToAllInterfaces()).isFalse();
+    }
+
     private static void assertDefaultValues(DynamicPortsConfiguration portsConfig) {
         assertAll(
             () -> assertThat(portsConfig.isUseDynamicPorts()).isTrue(),
@@ -56,7 +65,8 @@ class DynamicPortsConfigurationTest {
             () -> assertThat(portsConfig.getFreePortFinder()).isExactlyInstanceOf(RandomFreePortFinder.class),
             () -> assertThat(portsConfig.getMinDynamicPort()).isEqualTo(1_024),
             () -> assertThat(portsConfig.getMaxDynamicPort()).isEqualTo(65_535),
-            () -> assertThat(portsConfig.getTlsContextConfiguration()).isNull()
+            () -> assertThat(portsConfig.getTlsContextConfiguration()).isNull(),
+            () -> assertThat(portsConfig.isBindAdminToAllInterfaces()).isTrue()
         );
     }
 

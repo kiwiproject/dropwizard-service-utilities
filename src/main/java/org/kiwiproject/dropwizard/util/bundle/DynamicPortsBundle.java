@@ -41,6 +41,7 @@ public abstract class DynamicPortsBundle<C extends Configuration>
                 .portAssignment(portAssignment)
                 .allowablePortRange(portRange)
                 .portSecurity(portSecurity)
+                .bindAdminToAllInterfaces(dynamicPortsConfig.isBindAdminToAllInterfaces())
                 .serverFactory(configuration.getServerFactory())
                 .tlsConfiguration(dynamicPortsConfig.getTlsContextConfiguration())
                 .freePortFinder(dynamicPortsConfig.getFreePortFinder())

@@ -91,10 +91,41 @@ public class DynamicPortsConfiguration {
     private TlsContextConfiguration tlsContextConfiguration;
 
     /**
+     * Whether to bind admin connectors that have no {@code bindHost} to all interfaces ({@code 0.0.0.0}).
+     * This applies to both static and dynamic ports. An explicit {@code bindHost} is always kept.
+     * <p>
+     * When false, {@code bindHost} is left alone, and Dropwizard 5.0.3 and later binds such
+     * connectors to {@code 127.0.0.1}.
+     * <p>
+     * The default value is true.
+     */
+    private boolean bindAdminToAllInterfaces;
+
+    /**
      * Create a new instance using default values.
      */
     public DynamicPortsConfiguration() {
-        this(null, null, null, null, null, null);
+        this(null, null, null, null, null, null, null);
+    }
+
+    /**
+     * Create a new instance using the given values and the default for {@code bindAdminToAllInterfaces}.
+     *
+     * @param useDynamicPorts whether ports be assigned dynamically
+     * @param useSecureDynamicPorts if using dynamic ports, should they use HTTP?
+     * @param minDynamicPort the minimum port that can be assigned
+     * @param maxDynamicPort the maximum port that can be assigned
+     * @param freePortFinder defines how to assign application and admin ports
+     * @param tlsContextConfiguration the TLS configuration to use
+     */
+    public DynamicPortsConfiguration(@Nullable Boolean useDynamicPorts,
+                                     @Nullable Boolean useSecureDynamicPorts,
+                                     @Nullable Integer minDynamicPort,
+                                     @Nullable Integer maxDynamicPort,
+                                     @Nullable FreePortFinder freePortFinder,
+                                     @Nullable TlsContextConfiguration tlsContextConfiguration) {
+        this(useDynamicPorts, useSecureDynamicPorts, minDynamicPort, maxDynamicPort,
+                freePortFinder, tlsContextConfiguration, null);
     }
 
     /**
@@ -108,18 +139,22 @@ public class DynamicPortsConfiguration {
      * @param maxDynamicPort the maximum port that can be assigned
      * @param freePortFinder defines how to assign application and admin ports
      * @param tlsContextConfiguration the TLS configuration to use
+     * @param bindAdminToAllInterfaces whether to bind admin connectors having no bindHost to all interfaces
      */
     @Builder
     @ConstructorProperties(
-        { "useDynamicPorts", "useSecureDynamicPorts", "minDynamicPort", "maxDynamicPort", "freePortFinder", "tlsContextConfiguration" }
+        { "useDynamicPorts", "useSecureDynamicPorts", "minDynamicPort", "maxDynamicPort", "freePortFinder", "tlsContextConfiguration",
+            "bindAdminToAllInterfaces" }
     )
     public DynamicPortsConfiguration(@Nullable Boolean useDynamicPorts,
                                      @Nullable Boolean useSecureDynamicPorts,
                                      @Nullable Integer minDynamicPort,
                                      @Nullable Integer maxDynamicPort,
                                      @Nullable FreePortFinder freePortFinder,
-                                     @Nullable TlsContextConfiguration tlsContextConfiguration) {
+                                     @Nullable TlsContextConfiguration tlsContextConfiguration,
+                                     @Nullable Boolean bindAdminToAllInterfaces) {
 
+        this.bindAdminToAllInterfaces = toBooleanOrTrue(bindAdminToAllInterfaces);
         this.useDynamicPorts = toBooleanOrTrue(useDynamicPorts);
         this.useSecureDynamicPorts = toBooleanOrTrue(useSecureDynamicPorts);
         this.minDynamicPort = toIntOrDefault(minDynamicPort, DEFAULT_MIN_DYNAMIC_PORT);
