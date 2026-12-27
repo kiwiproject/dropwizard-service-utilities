@@ -31,7 +31,7 @@ import java.net.UnknownHostException;
 class StartupLockBundleTest {
 
     static final DropwizardAppExtension<MyStartupLockConfig> APP =
-            new DropwizardAppExtension<>(MyStartupLockApp.class, null, ConfigOverride.randomPorts());
+            new DropwizardAppExtension<>(MyStartupLockApp.class, null /* no config file */, ConfigOverride.randomPorts());
 
     @Test
     void shouldLockAndUnlock() throws UnknownHostException {
