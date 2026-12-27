@@ -35,6 +35,8 @@ import org.kiwiproject.dropwizard.util.startup.listener.StartupWithLockJettyLife
 import org.kiwiproject.test.curator.CuratorTestingServerExtension;
 import org.kiwiproject.test.dropwizard.app.DropwizardAppTests;
 
+import java.io.IOException;
+import java.net.ServerSocket;
 import java.util.concurrent.TimeUnit;
 
 @DisplayName("StartupLocker")
@@ -148,11 +150,17 @@ class StartupLockerTest {
         }
 
         @Test
-        void shouldNotAttemptToAcquireLock_WhenUnableToConnectToZooKeeper() {
+        void shouldNotAttemptToAcquireLock_WhenUnableToConnectToZooKeeper() throws IOException {
             var locker = startupLockerBuilder.build();
 
+            int unusedPort;
+            try (var socket = new ServerSocket(0)) {
+                unusedPort = socket.getLocalPort();
+            }
+            var curatorConfig = CuratorConfig.copyOfWithZkConnectString(new CuratorConfig(), "localhost:" + unusedPort);
+
             var lockInfo = locker.acquireStartupLock(LOCK_PATH, Duration.milliseconds(100), DYNAMIC,
-                    new CuratorConfig(), mock(Environment.class));
+                    curatorConfig, mock(Environment.class));
 
             assertThat(lockInfo.getLockState()).isEqualTo(StartupLockInfo.LockState.NOT_ATTEMPTED);
             assertThat(lockInfo.getInfoMessage()).startsWith("No ZooKeepers are available from connect string ");

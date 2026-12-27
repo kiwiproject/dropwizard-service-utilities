@@ -10,8 +10,10 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.exc.InvalidDefinitionException;
 import io.dropwizard.core.Application;
 import io.dropwizard.core.Configuration;
+import io.dropwizard.core.server.DefaultServerFactory;
 import io.dropwizard.core.setup.Environment;
 import io.dropwizard.jackson.Jackson;
+import io.dropwizard.jetty.HttpConnectorFactory;
 import io.dropwizard.testing.junit5.DropwizardAppExtension;
 import io.dropwizard.testing.junit5.DropwizardExtensionsSupport;
 import lombok.AllArgsConstructor;
@@ -88,6 +90,13 @@ class ConfigResourceTest {
             });
     private static final TestConfig CONFIG = new TestConfig("foo", "secret", CACHE_CONFIG);
     private static final DropwizardAppExtension<TestConfig> APP = new DropwizardAppExtension<>(TestApp.class, CONFIG);
+
+    static {
+        // ConfigOverride can't be used with a Configuration instance, so set random ports directly
+        var serverFactory = (DefaultServerFactory) CONFIG.getServerFactory();
+        ((HttpConnectorFactory) serverFactory.getApplicationConnectors().get(0)).setPort(0);
+        ((HttpConnectorFactory) serverFactory.getAdminConnectors().get(0)).setPort(0);
+    }
 
     @Test
     void shouldReturnConfigAndMaskSecrets() {

@@ -9,6 +9,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
+import io.dropwizard.testing.ConfigOverride;
 import io.dropwizard.testing.junit5.DropwizardAppExtension;
 import io.dropwizard.testing.junit5.DropwizardExtensionsSupport;
 import io.dropwizard.util.Duration;
@@ -30,7 +31,7 @@ import java.net.UnknownHostException;
 class StartupLockBundleTest {
 
     static final DropwizardAppExtension<MyStartupLockConfig> APP =
-            new DropwizardAppExtension<>(MyStartupLockApp.class);
+            new DropwizardAppExtension<>(MyStartupLockApp.class, null, ConfigOverride.randomPorts());
 
     @Test
     void shouldLockAndUnlock() throws UnknownHostException {
