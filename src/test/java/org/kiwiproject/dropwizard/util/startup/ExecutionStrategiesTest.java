@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.kiwiproject.base.process.Processes;
-import org.kiwiproject.dropwizard.util.startup.ExecutionStrategies.SystemExitExecutionStrategy;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -53,7 +52,7 @@ class ExecutionStrategiesTest {
     void shouldUseExitStrategyInMethodThatAcceptsExecutionStrategy() {
         ExecutionStrategy noOpStrategy = ExecutionStrategies.noOp();
         var exitFlaggingStrategy = ExecutionStrategies.exitFlagging();
-        SystemExitExecutionStrategy systemExitStrategy = ExecutionStrategies.systemExit(130);
+        ExecutionStrategies.SystemExitExecutionStrategy systemExitStrategy = ExecutionStrategies.systemExit(130);
 
         assertAll(
             () -> assertThatCode(() -> acceptStrategy(noOpStrategy)).doesNotThrowAnyException(),

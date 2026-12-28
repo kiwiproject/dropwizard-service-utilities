@@ -26,6 +26,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.kiwiproject.base.system.SystemExecutioner;
 import org.kiwiproject.curator.CuratorFrameworkHelper;
 import org.kiwiproject.curator.CuratorLockHelper;
 import org.kiwiproject.curator.config.CuratorConfig;
@@ -76,11 +77,12 @@ class StartupLockerTest {
 
     }
     @Nested
+    @SuppressWarnings("removal")  // tests the deprecated API until it is removed
     class BuilderExecutioner {
 
         @Test
         void shouldAcceptKiwiExecutioner() {
-            var executioner = mock(org.kiwiproject.base.system.SystemExecutioner.class);
+            var executioner = mock(SystemExecutioner.class);
 
             var locker = StartupLocker.builder().executioner(executioner).build();
 
@@ -89,7 +91,7 @@ class StartupLockerTest {
 
         @Test
         void shouldWrapDeprecatedExecutioner() {
-            var executioner = mock(SystemExecutioner.class);
+            var executioner = mock(org.kiwiproject.dropwizard.util.startup.SystemExecutioner.class);
 
             var locker = StartupLocker.builder().executioner(executioner).build();
             locker.getExecutioner().exit(1);
@@ -99,17 +101,17 @@ class StartupLockerTest {
 
         @Test
         void shouldUseDefault_WhenDeprecatedExecutionerIsNull() {
-            var locker = StartupLocker.builder().executioner((SystemExecutioner) null).build();
+            var locker = StartupLocker.builder().executioner((org.kiwiproject.dropwizard.util.startup.SystemExecutioner) null).build();
 
             assertThat(locker.getExecutioner()).isNotNull();
         }
 
         @Test
         void shouldUseLastExecutionerSet() {
-            var executioner = mock(org.kiwiproject.base.system.SystemExecutioner.class);
+            var executioner = mock(SystemExecutioner.class);
 
             var locker = StartupLocker.builder()
-                    .executioner(mock(SystemExecutioner.class))
+                    .executioner(mock(org.kiwiproject.dropwizard.util.startup.SystemExecutioner.class))
                     .executioner(executioner)
                     .build();
 

@@ -10,12 +10,12 @@ import io.dropwizard.core.setup.Bootstrap;
 import io.dropwizard.core.setup.Environment;
 import io.dropwizard.util.Duration;
 import lombok.Getter;
+import org.kiwiproject.base.system.ExecutionStrategies;
+import org.kiwiproject.base.system.SystemExecutioner;
 import org.kiwiproject.curator.config.CuratorConfig;
-import org.kiwiproject.dropwizard.util.startup.ExecutionStrategies;
 import org.kiwiproject.dropwizard.util.startup.PortAssigner;
 import org.kiwiproject.dropwizard.util.startup.StartupLockInfo;
 import org.kiwiproject.dropwizard.util.startup.StartupLocker;
-import org.kiwiproject.dropwizard.util.startup.SystemExecutioner;
 
 public class MyStartupLockApp extends Application<MyStartupLockConfig> {
 
@@ -53,7 +53,7 @@ public class MyStartupLockApp extends Application<MyStartupLockConfig> {
             }
 
             @Override
-            public SystemExecutioner getExecutioner() {
+            public SystemExecutioner getSystemExecutioner() {
                 return systemExecutioner;
             }
 

@@ -5,14 +5,15 @@ import static org.mockito.Mockito.verify;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.kiwiproject.dropwizard.util.startup.SystemExecutioner;
+import org.kiwiproject.base.system.SystemExecutioner;
 
 @DisplayName("StartupJettyLifeCycleListener")
 class StartupJettyLifeCycleListenerTest {
 
     @Test
+    @SuppressWarnings("removal")  // tests the deprecated API until it is removed
     void testLifeCycleFailure() {
-        var executioner = mock(SystemExecutioner.class);
+        var executioner = mock(org.kiwiproject.dropwizard.util.startup.SystemExecutioner.class);
         var listener = new StartupJettyLifeCycleListener(executioner);
 
         listener.lifeCycleFailure(null, new Exception("ARGHHH!"));
@@ -21,7 +22,7 @@ class StartupJettyLifeCycleListenerTest {
 
     @Test
     void shouldExitWithCodeOne_UsingKiwiExecutioner() {
-        var executioner = mock(org.kiwiproject.base.system.SystemExecutioner.class);
+        var executioner = mock(SystemExecutioner.class);
         var listener = new StartupJettyLifeCycleListener(executioner);
 
         listener.lifeCycleFailure(null, new Exception("ARGHHH!"));

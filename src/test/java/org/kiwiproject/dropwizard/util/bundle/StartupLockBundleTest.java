@@ -17,7 +17,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.kiwiproject.curator.config.CuratorConfig;
-import org.kiwiproject.dropwizard.util.startup.ExecutionStrategies.SystemExitExecutionStrategy;
 import org.kiwiproject.dropwizard.util.startup.PortAssigner;
 import org.kiwiproject.dropwizard.util.startup.StartupLockInfo;
 import org.kiwiproject.dropwizard.util.startup.SystemExecutioner;
@@ -82,6 +81,7 @@ class StartupLockBundleTest {
     }
 
     @Test
+    @SuppressWarnings("removal")  // tests the deprecated API until it is removed
     void shouldProvideDefaultSystemExecutioner() {
         var startupLockBundle = new StartupLockBundle<MyStartupLockConfig>() {
             @Override
@@ -96,10 +96,11 @@ class StartupLockBundleTest {
         assertThat(startupLockBundle.getExecutioner())
                 .isInstanceOf(SystemExecutioner.class)
                 .extracting(SystemExecutioner::getExecutionStrategy)
-                .isInstanceOf(SystemExitExecutionStrategy.class);
+                .isInstanceOf(org.kiwiproject.dropwizard.util.startup.ExecutionStrategies.SystemExitExecutionStrategy.class);
     }
 
     @Test
+    @SuppressWarnings("removal")  // tests the deprecated API until it is removed
     void shouldUseOverriddenDeprecatedExecutioner() {
         var executioner = mock(SystemExecutioner.class);
         var bundle = new TestStartupLockBundle() {
@@ -139,6 +140,7 @@ class StartupLockBundleTest {
     }
 
     @Test
+    @SuppressWarnings("removal")  // tests the deprecated API until it is removed
     void shouldProvideDefaultKiwiSystemExecutioner_WhenDeprecatedExecutionerIsNull() {
         var bundle = new TestStartupLockBundle() {
             @Override

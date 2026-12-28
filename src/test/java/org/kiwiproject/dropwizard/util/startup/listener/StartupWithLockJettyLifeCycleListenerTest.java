@@ -10,7 +10,7 @@ import org.apache.curator.framework.recipes.locks.InterProcessLock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.kiwiproject.dropwizard.util.startup.SystemExecutioner;
+import org.kiwiproject.base.system.SystemExecutioner;
 
 @DisplayName("StartupWithLockJettyLifeCycleListener")
 class StartupWithLockJettyLifeCycleListenerTest {
@@ -48,7 +48,7 @@ class StartupWithLockJettyLifeCycleListenerTest {
 
         verify(lock).release();
         verify(client).close();
-        verify(executioner).exit();
+        verify(executioner).exit(1);
     }
 
     @Test
@@ -63,12 +63,22 @@ class StartupWithLockJettyLifeCycleListenerTest {
     }
 
     @Test
-    void shouldExitWithCodeOne_UsingKiwiExecutioner() {
-        var kiwiExecutioner = mock(org.kiwiproject.base.system.SystemExecutioner.class);
-        var kiwiListener = new StartupWithLockJettyLifeCycleListener(client, lock, "/path/lock-1", kiwiExecutioner);
+    void shouldExitWithCodeOne_WhenWeDoNotOwnTheLock() {
+        when(lock.isAcquiredInThisProcess()).thenReturn(false);
 
-        kiwiListener.lifeCycleFailure(null, new Exception("oops"));
+        listener.lifeCycleFailure(null, new Exception("oops"));
 
-        verify(kiwiExecutioner).exit(1);
+        verify(executioner).exit(1);
+    }
+
+    @Test
+    @SuppressWarnings("removal")  // tests the deprecated API until it is removed
+    void shouldExit_UsingDeprecatedExecutioner() {
+        var deprecatedExecutioner = mock(org.kiwiproject.dropwizard.util.startup.SystemExecutioner.class);
+        var deprecatedListener = new StartupWithLockJettyLifeCycleListener(client, lock, "/path/lock-1", deprecatedExecutioner);
+
+        deprecatedListener.lifeCycleFailure(null, new Exception("oops"));
+
+        verify(deprecatedExecutioner).exit();
     }
 }
