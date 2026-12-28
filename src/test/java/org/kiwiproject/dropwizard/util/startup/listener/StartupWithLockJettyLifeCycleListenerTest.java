@@ -63,6 +63,15 @@ class StartupWithLockJettyLifeCycleListenerTest {
     }
 
     @Test
+    void shouldExitWithCodeOne_WhenWeDoNotOwnTheLock() {
+        when(lock.isAcquiredInThisProcess()).thenReturn(false);
+
+        listener.lifeCycleFailure(null, new Exception("oops"));
+
+        verify(executioner).exit(1);
+    }
+
+    @Test
     @SuppressWarnings("removal")  // tests the deprecated API until it is removed
     void shouldExit_UsingDeprecatedExecutioner() {
         var deprecatedExecutioner = mock(org.kiwiproject.dropwizard.util.startup.SystemExecutioner.class);
